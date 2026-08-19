@@ -15,57 +15,8 @@ library(xtable) ; library(matrixcalc)
 source("Convenience Functions.R") 
 
 ####================== 2. Read in Results =============================####
-cond = expand.grid(c('norm', 't', 'exp', 'elip', 'nonorm', 'mix1', 'mix2', 'mix3'),
-                   c(75, 100, 120, 150, 200, 300, 500, 800, 1000),
-                   seq(0, 1, 0.1),
-                   c('ML', 'M-est'))
-colnames(cond) = c('dist', 'n', 'abc', 'est')
 
-file.names = c(paste0('ES_results9Mod', 1:100, '.RDS'),
-  paste0('ES_results15Mod', 1:100, '.RDS'),
-  paste0('ES_results30Mod', 1:100, '.RDS'))
-info.df = data.frame(file = file.names, Mod = rep(1:100, 3), p = c(rep(9, 100), rep(15, 100), rep(30, 100)))
-
-res.i = list() ; i.failed = NULL ; ind.failed = list()
-for(i in 1:nrow(info.df)){
-temp = readRDS(info.df[i, 1])
-ind.failed[[i]] = unlist(lapply(lapply(temp, ncol), is.null))
-
-if(sum(ind.failed[[i]])!=0){
-i.failed = c(i.failed, i)
-}
-# code to combine results for converged versions
-# temp = do.call('rbind', lapply(temp, function(j) j[1,]))
-#res.i[[i]] = data.frame(p = info.df[i, 3], Mod = info.df[i, 2], temp)
-}
-saveRDS(i.failed, 'ifailed.RDS')
-saveRDS(ind.failed, 'indfailed.RDS')
-
-i.failed = readRDS('ifailed.RDS')
-ind.failed = readRDS('indfailed.RDS')
-
-res.i = list() 
-for(i in 1:nrow(info.df)){
-  temp = readRDS(info.df[i, 1])
-  ind.failed = unlist(lapply(lapply(temp, ncol), is.null))
-  
-  if(sum(ind.failed)!=0){
-   
-    newfile = paste0(gsub(".RDS","",info.df[i,1]), 'rerun.RDS')
-    temp[ind.failed] = readRDS(newfile)
-    
-  }
-  
-  # code to combine results for converged versions
-   temp = do.call('rbind', lapply(temp, function(j) j[1,]))
-  res.i[[i]] = data.frame(p = info.df[i, 3], Mod = info.df[i, 2], temp)
-}
-
-res = do.call('rbind', res.i)
-saveRDS(res, 'ES_resultsAll.RDS')
-file.name = paste0("ES_resultsAll.RDS")
-res = readRDS('ES_results9Mod1.RDS')
-head(res)
+res = readRDS('ES_resultsAll.RDS')
 
 #---------------------------------------------------------------------#
 
